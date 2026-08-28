@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_mrp_shift_production_report" model="ir.sequence">
+        <field name="name">Reporte de producción por turno</field>
+        <field name="code">debytex.mrp.shift.report</field>
+        <field name="prefix">RPT-TURNO/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

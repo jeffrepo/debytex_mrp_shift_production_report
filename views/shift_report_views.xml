@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_shift_report_list" model="ir.ui.view">
+        <field name="name">debytex.mrp.shift.report.list</field>
+        <field name="model">debytex.mrp.shift.report</field>
+        <field name="arch" type="xml">
+            <list string="Reportes de producción por turno" default_order="report_date desc, shift">
+                <field name="name"/>
+                <field name="report_date"/>
+                <field name="shift"/>
+                <field name="leader_id"/>
+                <field name="supervisor_id"/>
+                <field name="workcenter_count"/>
+                <field name="order_count"/>
+                <field name="total_production_with_reprocess_kg" sum="Producción total"/>
+                <field name="total_resin_kg" sum="Resina total"/>
+                <field name="incident_count"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_shift_report_search" model="ir.ui.view">
+        <field name="name">debytex.mrp.shift.report.search</field>
+        <field name="model">debytex.mrp.shift.report</field>
+        <field name="arch" type="xml">
+            <search string="Buscar reportes por turno">
+                <field name="name"/>
+                <field name="report_date"/>
+                <field name="leader_id"/>
+                <field name="supervisor_id"/>
+                <filter name="draft" string="Borradores" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmados" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter name="group_shift" string="Turno" context="{'group_by': 'shift'}"/>
+                <filter name="group_month" string="Mes" context="{'group_by': 'report_date:month'}"/>
+                <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                <filter name="group_company" string="Compañía" context="{'group_by': 'company_id'}"
+                        groups="base.group_multi_company"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_mrp_shift_report_line_form" model="ir.ui.view">
+        <field name="name">debytex.mrp.shift.report.line.form</field>
+        <field name="model">debytex.mrp.shift.report.line</field>
+        <field name="arch" type="xml">
+            <form string="Orden producida en el turno">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="production_id"/>
+                        <h1><field name="production_id" options="{'no_create': True}"/></h1>
+                    </div>
+                    <group>
+                        <group string="Origen Odoo">
+                            <field name="report_id" readonly="1"/>
+                            <field name="workcenter_id" options="{'no_create': True}"/>
+                            <field name="turn_closure_id" options="{'no_create': True}"/>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="product_description"/>
+                        </group>
+                        <group string="Datos del producto">
+                            <field name="grammage"/>
+                            <field name="width_cm"/>
+                            <field name="roll_length_m"/>
+                            <field name="roll_count"/>
+                            <field name="color_name"/>
+                            <field name="pigment_percentage"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Materiales opcionales">
+                            <field name="additive_enabled"/>
+                            <field name="additive_percentage" invisible="not additive_enabled"/>
+                            <field name="core_enabled"/>
+                            <field name="core_kg_manual" invisible="not core_enabled"/>
+                            <field name="stretch_wrap_enabled"/>
+                            <field name="stretch_wrap_kg_manual" invisible="not stretch_wrap_enabled"/>
+                        </group>
+                        <group string="Cálculo automático">
+                            <field name="gross_production_kg"/>
+                            <field name="production_kg" readonly="1"/>
+                            <field name="pigment_kg" readonly="1"/>
+                            <field name="additive_kg" readonly="1" invisible="not additive_enabled"/>
+                            <field name="core_kg" readonly="1" invisible="not core_enabled"/>
+                            <field name="stretch_wrap_kg" readonly="1" invisible="not stretch_wrap_enabled"/>
+                            <field name="resin_kg" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Resina utilizada">
+                            <field name="resin_allocation_ids">
+                                <list editable="bottom">
+                                    <field name="resin_product_id" options="{'no_create': True}" optional="show"/>
+                                    <field name="resin_name" optional="show"/>
+                                    <field name="percentage"/>
+                                    <field name="allocated_kg" readonly="1"/>
+                                    <field name="source_consumption_id" readonly="1" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_shift_report_reprocess_form" model="ir.ui.view">
+        <field name="name">debytex.mrp.shift.report.reprocess.form</field>
+        <field name="model">debytex.mrp.shift.report.reprocess</field>
+        <field name="arch" type="xml">
+            <form string="Reproceso del turno">
+                <sheet>
+                    <group>
+                        <group string="Origen">
+                            <field name="report_id" readonly="1"/>
+                            <field name="workcenter_id" options="{'no_create': True}"/>
+                            <field name="production_id" options="{'no_create': True}"/>
+                            <field name="turn_closure_id" options="{'no_create': True}"/>
+                            <field name="source_reprocess_id" readonly="1" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Cálculo">
+                            <field name="quantity_kg"/>
+                            <field name="color_name"/>
+                            <field name="pigment_percentage"/>
+                            <field name="pigment_kg" readonly="1"/>
+                            <field name="resin_kg" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason"/>
+                        <field name="notes"/>
+                    </group>
+                    <notebook>
+                        <page string="Resina utilizada">
+                            <field name="resin_allocation_ids">
+                                <list editable="bottom">
+                                    <field name="resin_product_id" options="{'no_create': True}" optional="show"/>
+                                    <field name="resin_name" optional="show"/>
+                                    <field name="percentage"/>
+                                    <field name="allocated_kg" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_shift_report_incident_form" model="ir.ui.view">
+        <field name="name">debytex.mrp.shift.report.incident.form</field>
+        <field name="model">debytex.mrp.shift.report.incident</field>
+        <field name="arch" type="xml">
+            <form string="Incidencia del turno">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="report_id" readonly="1"/>
+                            <field name="workcenter_id" options="{'no_create': True}"/>
+                            <field name="order_line_id" options="{'no_create': True}"/>
+                            <field name="incident_type"/>
+                        </group>
+                        <group>
+                            <field name="responsible_id"/>
+                            <field name="state" widget="radio"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Qué pasó..."/>
+                        <field name="action_taken" placeholder="Qué se hizo o cómo se registró..."/>
+                    </group>
+                    <notebook>
+                        <page string="Excedente / corte / faltante"
+                              invisible="incident_type not in ['excess', 'wrong_cut', 'shortage']">
+                            <group>
+                                <group>
+                                    <field name="excess_origin"/>
+                                    <field name="error_status"/>
+                                </group>
+                                <group>
+                                    <field name="planned_description"/>
+                                    <field name="executed_description"/>
+                                </group>
+                            </group>
+                            <field name="material_result"/>
+                        </page>
+                        <page string="Reproceso" invisible="incident_type != 'reprocess'">
+                            <group>
+                                <field name="reprocess_line_id" options="{'no_create': True}"/>
+                                <field name="reprocess_origin"/>
+                                <field name="error_status"/>
+                            </group>
+                            <field name="reprocess_notes"/>
+                        </page>
+                        <page string="Registro pendiente en Odoo" invisible="incident_type != 'odoo_pending'">
+                            <group>
+                                <group>
+                                    <field name="odoo_concept"/>
+                                    <field name="odoo_status"/>
+                                    <field name="odoo_affected_qty_manual" invisible="odoo_concept == 'reprocess'"/>
+                                    <field name="odoo_affected_qty" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="linked_reprocess_ids" widget="many2many_tags"
+                                           options="{'no_create': True}" invisible="odoo_concept != 'reprocess'"/>
+                                </group>
+                            </group>
+                            <field name="odoo_notes"/>
+                        </page>
+                        <page string="Merma" invisible="incident_type != 'waste'">
+                            <group>
+                                <field name="waste_quantity"/>
+                                <field name="waste_destination"/>
+                            </group>
+                            <field name="waste_reason"/>
+                        </page>
+                        <page string="Etiquetado" invisible="incident_type != 'label_error'">
+                            <group>
+                                <field name="wrong_label"/>
+                                <field name="correct_label"/>
+                                <field name="affected_rolls"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_shift_report_form" model="ir.ui.view">
+        <field name="name">debytex.mrp.shift.report.form</field>
+        <field name="model">debytex.mrp.shift.report</field>
+        <field name="arch" type="xml">
+            <form string="Reporte de producción por turno">
+                <header>
+                    <button name="action_load_from_odoo" string="Cargar datos de Odoo" type="object"
+                            class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirmar" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_print_report" string="Imprimir PDF" type="object"
+                            class="btn-secondary"/>
+                    <button name="action_set_draft" string="Regresar a borrador" type="object"
+                            invisible="state != 'confirmed'" groups="mrp.group_mrp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Datos generales">
+                            <field name="report_date" readonly="state != 'draft'"/>
+                            <field name="shift" readonly="state != 'draft'"/>
+                            <field name="leader_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="supervisor_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Control">
+                            <field name="prepared_by_id"/>
+                            <field name="confirmed_at" invisible="not confirmed_at"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Opciones del documento" col="4">
+                        <field name="include_incidents" readonly="state != 'draft'"/>
+                        <field name="include_handover" readonly="state != 'draft'"/>
+                        <field name="show_core" readonly="state != 'draft'"/>
+                        <field name="show_stretch_wrap" readonly="state != 'draft'"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Producción por línea" name="production">
+                            <field name="order_line_ids" readonly="state != 'draft'"
+                                   context="{'form_view_ref': 'debytex_mrp_shift_production_report.view_mrp_shift_report_line_form'}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="workcenter_id" options="{'no_create': True}"/>
+                                    <field name="production_id" options="{'no_create': True}"/>
+                                    <field name="partner_id" optional="show"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="grammage" optional="hide"/>
+                                    <field name="width_cm" optional="show"/>
+                                    <field name="roll_length_m" optional="hide"/>
+                                    <field name="roll_count"/>
+                                    <field name="color_name" optional="show"/>
+                                    <field name="pigment_percentage" optional="hide"/>
+                                    <field name="gross_production_kg"/>
+                                    <field name="production_kg" readonly="1"/>
+                                    <field name="pigment_kg" readonly="1" optional="show"/>
+                                    <field name="additive_kg" readonly="1" optional="hide"/>
+                                    <field name="core_kg" readonly="1" optional="hide"/>
+                                    <field name="stretch_wrap_kg" readonly="1" optional="hide"/>
+                                    <field name="resin_kg" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Reproceso" name="reprocess">
+                            <field name="reprocess_line_ids" readonly="state != 'draft'"
+                                   context="{'form_view_ref': 'debytex_mrp_shift_production_report.view_mrp_shift_report_reprocess_form'}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="workcenter_id" options="{'no_create': True}"/>
+                                    <field name="production_id" options="{'no_create': True}"/>
+                                    <field name="quantity_kg"/>
+                                    <field name="color_name"/>
+                                    <field name="pigment_percentage"/>
+                                    <field name="pigment_kg" readonly="1"/>
+                                    <field name="resin_kg" readonly="1"/>
+                                    <field name="reason"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Incidencias" name="incidents">
+                            <field name="incident_ids" readonly="state != 'draft'"
+                                   context="{'form_view_ref': 'debytex_mrp_shift_production_report.view_mrp_shift_report_incident_form'}">
+                                <list editable="bottom">
+                                    <field name="report_id" column_invisible="True"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="workcenter_id" options="{'no_create': True}"/>
+                                    <field name="order_line_id" options="{'no_create': True}" optional="show"/>
+                                    <field name="incident_type"/>
+                                    <field name="description"/>
+                                    <field name="action_taken" optional="show"/>
+                                    <field name="responsible_id"/>
+                                    <field name="state" widget="badge"
+                                           decoration-danger="state == 'open'"
+                                           decoration-warning="state == 'tracking'"
+                                           decoration-success="state == 'closed'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Resumen del turno" name="summary">
+                            <group col="4">
+                                <field name="workcenter_count" readonly="1"/>
+                                <field name="order_count" readonly="1"/>
+                                <field name="incident_count" readonly="1"/>
+                                <field name="total_gross_kg" readonly="1"/>
+                                <field name="total_production_kg" readonly="1"/>
+                                <field name="total_reprocess_kg" readonly="1"/>
+                                <field name="total_production_with_reprocess_kg" readonly="1"/>
+                                <field name="total_resin_kg" readonly="1"/>
+                                <field name="total_pigment_kg" readonly="1"/>
+                                <field name="total_additive_kg" readonly="1"/>
+                                <field name="total_core_kg" readonly="1"/>
+                                <field name="total_stretch_wrap_kg" readonly="1"/>
+                            </group>
+                            <group string="Entrega de turno">
+                                <field name="handover_notes" readonly="state != 'draft'"
+                                       placeholder="Condiciones de las líneas, pendientes y recomendaciones..."/>
+                            </group>
+                        </page>
+                        <page string="Parámetros de cálculo" name="calculation_settings">
+                            <group>
+                                <field name="core_kg_per_linear_meter" readonly="state != 'draft'"/>
+                                <field name="stretch_wrap_kg_per_roll" readonly="state != 'draft'"/>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                Los pesos reales capturados o leídos de Odoo tienen prioridad. Los factores
+                                solo se usan cuando una orden marca core o playo y no existe un peso real.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mrp_shift_report" model="ir.actions.act_window">
+        <field name="name">Producción por turno</field>
+        <field name="res_model">debytex.mrp.shift.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_mrp_shift_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Cree el primer reporte de producción por turno.</p>
+            <p>Seleccione fecha y turno, y use “Cargar datos de Odoo” para precargar cierres, rollos y reproceso.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_mrp_shift_report"
+              name="Producción por turno"
+              parent="mrp.menu_mrp_reporting"
+              action="action_mrp_shift_report"
+              sequence="45"
+              groups="mrp.group_mrp_user"/>
+</odoo>

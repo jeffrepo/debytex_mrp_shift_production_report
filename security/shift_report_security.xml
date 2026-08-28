@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_mrp_shift_report_company" model="ir.rule">
+        <field name="name">Reportes por turno de la compañía</field>
+        <field name="model_id" ref="model_debytex_mrp_shift_report"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <record id="rule_mrp_shift_report_line_company" model="ir.rule">
+        <field name="name">Órdenes del reporte por turno de la compañía</field>
+        <field name="model_id" ref="model_debytex_mrp_shift_report_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <record id="rule_mrp_shift_report_reprocess_company" model="ir.rule">
+        <field name="name">Reprocesos del reporte por turno de la compañía</field>
+        <field name="model_id" ref="model_debytex_mrp_shift_report_reprocess"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <record id="rule_mrp_shift_report_resin_company" model="ir.rule">
+        <field name="name">Distribuciones de resina de la compañía</field>
+        <field name="model_id" ref="model_debytex_mrp_shift_report_resin_allocation"/>
+        <field name="domain_force">[('report_id.company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+
+    <record id="rule_mrp_shift_report_incident_company" model="ir.rule">
+        <field name="name">Incidencias del reporte por turno de la compañía</field>
+        <field name="model_id" ref="model_debytex_mrp_shift_report_incident"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('mrp.group_mrp_user'))]"/>
+    </record>
+</odoo>

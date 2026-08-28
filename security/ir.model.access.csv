@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mrp_shift_report_user,Reporte por turno usuario,model_debytex_mrp_shift_report,mrp.group_mrp_user,1,1,1,0
+access_mrp_shift_report_manager,Reporte por turno responsable,model_debytex_mrp_shift_report,mrp.group_mrp_manager,1,1,1,1
+access_mrp_shift_report_line_user,Orden reporte por turno usuario,model_debytex_mrp_shift_report_line,mrp.group_mrp_user,1,1,1,1
+access_mrp_shift_report_line_manager,Orden reporte por turno responsable,model_debytex_mrp_shift_report_line,mrp.group_mrp_manager,1,1,1,1
+access_mrp_shift_report_reprocess_user,Reproceso reporte por turno usuario,model_debytex_mrp_shift_report_reprocess,mrp.group_mrp_user,1,1,1,1
+access_mrp_shift_report_reprocess_manager,Reproceso reporte por turno responsable,model_debytex_mrp_shift_report_reprocess,mrp.group_mrp_manager,1,1,1,1
+access_mrp_shift_report_resin_user,Distribución resina reporte usuario,model_debytex_mrp_shift_report_resin_allocation,mrp.group_mrp_user,1,1,1,1
+access_mrp_shift_report_resin_manager,Distribución resina reporte responsable,model_debytex_mrp_shift_report_resin_allocation,mrp.group_mrp_manager,1,1,1,1
+access_mrp_shift_report_incident_user,Incidencia reporte por turno usuario,model_debytex_mrp_shift_report_incident,mrp.group_mrp_user,1,1,1,1
+access_mrp_shift_report_incident_manager,Incidencia reporte por turno responsable,model_debytex_mrp_shift_report_incident,mrp.group_mrp_manager,1,1,1,1

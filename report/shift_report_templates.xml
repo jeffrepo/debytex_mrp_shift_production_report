@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_mrp_shift_production_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="o" t-value="doc"/>
+                <t t-call="web.external_layout">
+                    <div class="page debytex-shift-report">
+                        <style>
+                            .debytex-shift-report { font-family: Arial, sans-serif; color: #1f2937; font-size: 11px; }
+                            .debytex-shift-report .report-title { border-bottom: 3px solid #1f4e79; padding-bottom: 10px; margin-bottom: 12px; }
+                            .debytex-shift-report .report-title h2 { margin: 0; color: #1f4e79; font-size: 23px; }
+                            .debytex-shift-report .report-title p { margin: 4px 0 0; color: #64748b; }
+                            .debytex-shift-report .meta { width: 100%; border-collapse: separate; border-spacing: 5px; margin-bottom: 12px; }
+                            .debytex-shift-report .meta td { border: 1px solid #dbe4f0; border-radius: 6px; background: #f8fafc; padding: 7px; width: 25%; }
+                            .debytex-shift-report .meta strong { display: block; color: #64748b; font-size: 9px; text-transform: uppercase; }
+                            .debytex-shift-report .section-title { margin: 14px 0 8px; padding: 7px 9px; background: #eef4fb; color: #173b5c; border-left: 5px solid #1f4e79; font-size: 14px; }
+                            .debytex-shift-report .summary { width: 100%; border-collapse: separate; border-spacing: 5px; }
+                            .debytex-shift-report .summary td { border: 1px solid #dbe4f0; border-radius: 7px; padding: 8px; width: 25%; }
+                            .debytex-shift-report .summary strong { display: block; color: #64748b; font-size: 9px; }
+                            .debytex-shift-report .summary span { color: #0f172a; font-size: 14px; font-weight: bold; }
+                            .debytex-shift-report .line-card { border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px; margin: 11px 0; }
+                            .debytex-shift-report .line-head { background: #eef4fb; color: #173b5c; padding: 7px 9px; border-radius: 6px; font-size: 15px; font-weight: bold; }
+                            .debytex-shift-report .order-card { border: 1px solid #cbd5e1; border-left: 5px solid #1f4e79; border-radius: 7px; padding: 9px; margin-top: 9px; page-break-inside: avoid; }
+                            .debytex-shift-report .order-card h4 { color: #1f4e79; margin: 0 0 7px; font-size: 13px; }
+                            .debytex-shift-report .order-grid { width: 100%; border-collapse: collapse; }
+                            .debytex-shift-report .order-grid td { padding: 3px 5px; vertical-align: top; width: 25%; }
+                            .debytex-shift-report table.details { width: 100%; border-collapse: collapse; margin-top: 8px; page-break-inside: auto; }
+                            .debytex-shift-report table.details th, .debytex-shift-report table.details td { border: 1px solid #cbd5e1; padding: 5px 6px; }
+                            .debytex-shift-report table.details th { background: #eff6ff; color: #173b5c; }
+                            .debytex-shift-report .incident { border: 1px solid #dbe4f0; border-left: 5px solid #a16207; border-radius: 7px; padding: 9px; margin: 8px 0; page-break-inside: avoid; }
+                            .debytex-shift-report .incident.closed { border-left-color: #166534; }
+                            .debytex-shift-report .muted { color: #64748b; }
+                            .debytex-shift-report .handover { border: 1px solid #dbe4f0; border-radius: 7px; background: #f8fafc; padding: 10px; white-space: pre-line; }
+                        </style>
+
+                        <div class="report-title">
+                            <h2>Reporte de Producción del Turno</h2>
+                            <p>Debytex · Producción por línea · Control interno</p>
+                        </div>
+
+                        <table class="meta">
+                            <tr>
+                                <td><strong>Referencia</strong><span t-field="doc.name"/></td>
+                                <td><strong>Fecha</strong><span t-field="doc.report_date"/></td>
+                                <td><strong>Turno</strong><span t-esc="dict(doc._fields['shift'].selection).get(doc.shift)"/></td>
+                                <td><strong>Compañía</strong><span t-field="doc.company_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2"><strong>Líder de turno</strong><span t-field="doc.leader_id.name"/></td>
+                                <td colspan="2"><strong>Supervisor</strong><span t-field="doc.supervisor_id.name"/></td>
+                            </tr>
+                        </table>
+
+                        <h3 class="section-title">Resumen del turno</h3>
+                        <table class="summary">
+                            <tr>
+                                <td><strong>Producción</strong><span><span t-field="doc.total_production_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                                <td><strong>Reproceso</strong><span><span t-field="doc.total_reprocess_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                                <td><strong>Producción total</strong><span><span t-field="doc.total_production_with_reprocess_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                                <td><strong>Resina total</strong><span><span t-field="doc.total_resin_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Pigmento total</strong><span><span t-field="doc.total_pigment_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                                <td><strong>Aditivo total</strong><span><span t-field="doc.total_additive_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                                <td t-if="doc.show_core"><strong>Core total</strong><span><span t-field="doc.total_core_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                                <td t-if="doc.show_stretch_wrap"><strong>Playo total</strong><span><span t-field="doc.total_stretch_wrap_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</span></td>
+                            </tr>
+                        </table>
+
+                        <h3 class="section-title">Producción por línea</h3>
+                        <t t-foreach="doc._report_sections()" t-as="section">
+                            <div class="line-card">
+                                <div class="line-head">
+                                    <span t-esc="section['workcenter'].name"/>
+                                </div>
+                                <t t-if="not section['orders']">
+                                    <p class="muted">Sin órdenes de producción capturadas.</p>
+                                </t>
+                                <t t-foreach="section['orders']" t-as="line">
+                                    <div class="order-card">
+                                        <h4>Orden <span t-esc="line.production_id.name or 'Sin código'"/></h4>
+                                        <table class="order-grid">
+                                            <tr>
+                                                <td><strong>Cliente:</strong><br/><span t-esc="line.partner_id.name or '—'"/></td>
+                                                <td><strong>Producto:</strong><br/><span t-esc="line.product_description or line.product_id.display_name"/></td>
+                                                <td><strong>Gramaje:</strong><br/><span t-field="line.grammage"/> g/m²</td>
+                                                <td><strong>Ancho / longitud:</strong><br/><span t-field="line.width_cm"/> cm · <span t-field="line.roll_length_m"/> m</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Rollos:</strong><br/><span t-field="line.roll_count"/></td>
+                                                <td><strong>Color:</strong><br/><span t-esc="line.color_name or '—'"/> (<span t-field="line.pigment_percentage"/>%)</td>
+                                                <td><strong>Producción Odoo:</strong><br/><span t-field="line.gross_production_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                                <td><strong>Producción:</strong><br/><span t-field="line.production_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Pigmento:</strong><br/><span t-field="line.pigment_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                                <td t-if="line.additive_enabled"><strong>Aditivo:</strong><br/><span t-field="line.additive_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                                <td t-if="doc.show_core and line.core_enabled"><strong>Core:</strong><br/><span t-field="line.core_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                                <td t-if="doc.show_stretch_wrap and line.stretch_wrap_enabled"><strong>Playo:</strong><br/><span t-field="line.stretch_wrap_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                                <td><strong>Resina:</strong><br/><span t-field="line.resin_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                            </tr>
+                                            <tr t-if="line.resin_allocation_ids">
+                                                <td colspan="4">
+                                                    <strong>Resina utilizada:</strong>
+                                                    <t t-foreach="line.resin_allocation_ids" t-as="allocation">
+                                                        <span t-esc="allocation.resin_product_id.display_name or allocation.resin_name"/>
+                                                        <span t-field="allocation.percentage"/>%
+                                                        (<span t-field="allocation.allocated_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg)<t t-if="not allocation_last"> · </t>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </t>
+
+                                <table class="details" t-if="section['reprocess']">
+                                    <thead>
+                                        <tr>
+                                            <th>Reproceso</th>
+                                            <th>Color</th>
+                                            <th>% pigmento</th>
+                                            <th>Pigmento</th>
+                                            <th>Resina</th>
+                                            <th>Motivo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="section['reprocess']" t-as="reprocess">
+                                            <td><span t-field="reprocess.quantity_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                            <td><span t-esc="reprocess.color_name or '—'"/></td>
+                                            <td><span t-field="reprocess.pigment_percentage"/>%</td>
+                                            <td><span t-field="reprocess.pigment_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                            <td><span t-field="reprocess.resin_kg" t-options="{'widget': 'float', 'precision': 2}"/> kg</td>
+                                            <td><span t-esc="dict(reprocess._fields['reason'].selection).get(reprocess.reason, '—')"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.include_incidents">
+                            <h3 class="section-title">Incidencias del turno</h3>
+                            <t t-if="not doc.incident_ids">
+                                <p>Sin incidencias registradas durante el turno.</p>
+                            </t>
+                            <t t-foreach="doc.incident_ids" t-as="incident">
+                                <div t-attf-class="incident #{'closed' if incident.state == 'closed' else ''}">
+                                    <strong><span t-esc="dict(incident._fields['incident_type'].selection).get(incident.incident_type)"/></strong>
+                                    <span class="muted"> · <span t-esc="dict(incident._fields['state'].selection).get(incident.state)"/></span>
+                                    <p><strong>Línea / orden:</strong> <span t-esc="incident.workcenter_id.display_name or 'General'"/> · <span t-esc="incident.order_line_id.production_id.name or 'Sin vincular'"/></p>
+                                    <p><strong>Qué pasó:</strong> <span t-field="incident.description"/></p>
+                                    <p t-if="incident.action_taken"><strong>Acción tomada:</strong> <span t-field="incident.action_taken"/></p>
+                                    <p><strong>Responsable:</strong> <span t-esc="incident.responsible_id.name or 'Sin asignar'"/></p>
+                                    <t t-if="incident.incident_type in ['excess', 'wrong_cut', 'shortage']">
+                                        <p><strong>Planeado:</strong> <span t-esc="incident.planned_description or '—'"/></p>
+                                        <p><strong>Ejecutado:</strong> <span t-esc="incident.executed_description or '—'"/></p>
+                                        <p><strong>Resultado material:</strong> <span t-esc="incident.material_result or '—'"/></p>
+                                    </t>
+                                    <t t-if="incident.incident_type == 'reprocess'">
+                                        <p><strong>Reproceso relacionado:</strong> <span t-esc="incident.reprocess_line_id.display_name or 'Sin vincular'"/></p>
+                                        <p t-if="incident.reprocess_notes"><strong>Observación:</strong> <span t-field="incident.reprocess_notes"/></p>
+                                    </t>
+                                    <t t-if="incident.incident_type == 'odoo_pending'">
+                                        <p><strong>Cantidad afectada:</strong> <span t-field="incident.odoo_affected_qty" t-options="{'widget': 'float', 'precision': 2}"/> kg</p>
+                                        <p t-if="incident.odoo_notes"><strong>Observación Odoo:</strong> <span t-field="incident.odoo_notes"/></p>
+                                    </t>
+                                    <t t-if="incident.incident_type == 'waste'">
+                                        <p><strong>Cantidad / material:</strong> <span t-esc="incident.waste_quantity or '—'"/></p>
+                                        <p><strong>Motivo:</strong> <span t-esc="incident.waste_reason or '—'"/></p>
+                                    </t>
+                                    <t t-if="incident.incident_type == 'label_error'">
+                                        <p><strong>Etiqueta incorrecta / correcta:</strong> <span t-esc="incident.wrong_label or '—'"/> → <span t-esc="incident.correct_label or '—'"/></p>
+                                        <p><strong>Rollos afectados:</strong> <span t-field="incident.affected_rolls"/></p>
+                                    </t>
+                                </div>
+                            </t>
+                        </t>
+
+                        <t t-if="doc.include_handover and doc.handover_notes">
+                            <h3 class="section-title">Entrega de turno</h3>
+                            <div class="handover" t-field="doc.handover_notes"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
