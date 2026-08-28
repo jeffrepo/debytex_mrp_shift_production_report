@@ -5,6 +5,7 @@
         <field name="default" eval="False"/>
         <field name="format">Letter</field>
         <field name="orientation">Portrait</field>
+        <!-- El encabezado corporativo forma parte del contenido y no es flotante. -->
         <field name="margin_top">12</field>
         <field name="margin_bottom">12</field>
         <field name="margin_left">10</field>

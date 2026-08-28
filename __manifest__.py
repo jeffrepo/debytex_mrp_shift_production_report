@@ -1,6 +1,6 @@
 {
     "name": "Debytex - Reporte de Producción por Turno",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Manufacturing/Reporting",
     "summary": "Producción, reproceso e incidencias consolidadas por turno y línea",
     "description": """

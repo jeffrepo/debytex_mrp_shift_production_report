@@ -1,16 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="report_mrp_shift_production_company_header">
+        <div class="report-title">
+            <table class="report-title-table">
+                <tbody>
+                    <tr>
+                        <td class="report-title-copy">
+                            <h2>Reporte de Producción del Turno</h2>
+                            <p>Debytex · Producción por línea · Control interno</p>
+                        </td>
+                        <td class="report-title-logo-cell">
+                            <img t-if="company.logo"
+                                 t-att-src="image_data_uri(company.logo)"
+                                 t-att-alt="company.name or 'Logo de la compañía'"
+                                 class="report-title-logo"/>
+                            <strong t-else="" class="report-title-brand">Debytex</strong>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
     <template id="report_mrp_shift_production_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-set="o" t-value="doc"/>
-                <t t-call="web.external_layout">
+                <t t-set="company" t-value="doc.company_id.sudo()"/>
+                <div class="article"
+                     t-att-data-oe-model="doc._name"
+                     t-att-data-oe-id="doc.id"
+                     t-att-data-oe-lang="doc.env.context.get('lang')">
                     <div class="page debytex-shift-report">
                         <style>
                             .debytex-shift-report { font-family: Arial, sans-serif; color: #1f2937; font-size: 11px; }
-                            .debytex-shift-report .report-title { border-bottom: 3px solid #1f4e79; padding-bottom: 10px; margin-bottom: 12px; }
-                            .debytex-shift-report .report-title h2 { margin: 0; color: #1f4e79; font-size: 23px; }
-                            .debytex-shift-report .report-title p { margin: 4px 0 0; color: #64748b; }
+                            .debytex-shift-report .report-title { border-bottom: 3px solid #1f4e79; margin-bottom: 12px; padding: 3px 0 10px; page-break-inside: avoid; }
+                            .debytex-shift-report .report-title-table,
+                            .debytex-shift-report .report-title-table tbody,
+                            .debytex-shift-report .report-title-table tr,
+                            .debytex-shift-report .report-title-table td { border: 0 !important; border-collapse: collapse; }
+                            .debytex-shift-report .report-title-table { table-layout: fixed; width: 100%; }
+                            .debytex-shift-report .report-title-copy { height: 68px; padding: 0 !important; vertical-align: middle; width: 72%; }
+                            .debytex-shift-report .report-title h2 { color: #1f4e79; font-size: 23px; line-height: 1.1; margin: 0 0 5px; }
+                            .debytex-shift-report .report-title p { color: #64748b; margin: 0; }
+                            .debytex-shift-report .report-title-logo-cell { height: 68px; padding: 0 !important; text-align: right; vertical-align: middle; width: 28%; }
+                            .debytex-shift-report .report-title-logo { height: auto; max-height: 64px; max-width: 155px; width: auto; }
+                            .debytex-shift-report .report-title-brand { color: #248b42; display: inline-block; font-size: 22px; }
                             .debytex-shift-report .meta { width: 100%; border-collapse: separate; border-spacing: 5px; margin-bottom: 12px; }
                             .debytex-shift-report .meta td { border: 1px solid #dbe4f0; border-radius: 6px; background: #f8fafc; padding: 7px; width: 25%; }
                             .debytex-shift-report .meta strong { display: block; color: #64748b; font-size: 9px; text-transform: uppercase; }
@@ -34,10 +68,7 @@
                             .debytex-shift-report .handover { border: 1px solid #dbe4f0; border-radius: 7px; background: #f8fafc; padding: 10px; white-space: pre-line; }
                         </style>
 
-                        <div class="report-title">
-                            <h2>Reporte de Producción del Turno</h2>
-                            <p>Debytex · Producción por línea · Control interno</p>
-                        </div>
+                        <t t-call="debytex_mrp_shift_production_report.report_mrp_shift_production_company_header"/>
 
                         <table class="meta">
                             <tr>
@@ -182,7 +213,7 @@
                             <div class="handover" t-field="doc.handover_notes"/>
                         </t>
                     </div>
-                </t>
+                </div>
             </t>
         </t>
     </template>
